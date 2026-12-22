@@ -607,3 +607,121 @@
     const fileInput = document.getElementById('upFileInput');
     const file = fileInput.files[0];
     if (!file) return alert('업로드할 파일을 선택해 주세요.');
+
+    let folder, title;
+    if (uploadMode === 'existing') {
+      folder = document.getElementById('upFolderSelect').value;
+      if (!folder) return alert('작품 폴더를 선택해 주세요.');
+    } else {
+      folder = document.getElementById('upNewFolder').value.trim();
+      title = document.getElementById('upNewTitle').value.trim() || folder;
+      if (!folder) return alert('새 폴더명을 입력해 주세요.');
+    }
+
+    const btn = document.getElementById('upSaveBtn');
+    btn.disabled = true;
+    btn.textContent = '업로드 중...';
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const base64Data = reader.result.split(',')[1];
+        const res = await postToScript({
+          action: 'uploadFile',
+          folder,
+          title,
+          fileName: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          base64Data,
+          isCover: document.getElementById('upIsCover').checked
+        });
+        if (!res.ok) throw new Error(res.error || '업로드 실패');
+        showToast('업로드 완료: ' + file.name);
+        closeModal('uploadModal');
+        await loadLibrary();
+      } catch (err) {
+        alert('업로드 중 오류: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '업로드';
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ===== 작품 상세 & 회차 뷰어 =====
+  function openNovelDetail(folderName) {
+    currentNovel = novels.find(n => n.folder === folderName);
+    if (!currentNovel) return;
+    document.getElementById('detailTitle').textContent = currentNovel.title;
+    document.getElementById('detailMeta').textContent = `${currentNovel.status} · ${currentNovel.genre} · 폴더: ${currentNovel.folder}`;
+    document.getElementById('detailSummary').textContent = currentNovel.summary || '';
+    backToEpisodeList();
+
+    const listEl = document.getElementById('episodeList');
+    if (currentNovel.episodes.length === 0) {
+      listEl.innerHTML = `<div style="color:var(--muted); font-size:0.9rem;">아직 .md 회차 파일이 없습니다.</div>`;
+    } else {
+      listEl.innerHTML = currentNovel.episodes.map(ep => `
+        <div class="ep-item" onclick="readEpisode('${escapeJs(ep.name)}')">
+          <span>${escapeHtml(ep.name)}</span>
+          <span style="font-size:0.8rem; color:var(--muted);">${escapeHtml(ep.updated || '')}</span>
+        </div>`).join('');
+    }
+    openModal('detailModal');
+  }
+
+  async function readEpisode(fileName) {
+    currentEpisodeName = fileName;
+    document.getElementById('episodeListBox').style.display = 'none';
+    document.getElementById('viewerBox').style.display = 'block';
+    document.getElementById('viewerFileName').textContent = fileName;
+    document.getElementById('viewerContent').textContent = '불러오는 중...';
+
+    try {
+      const url = `${getScriptUrl()}?action=read&folder=${encodeURIComponent(currentNovel.folder)}&file=${encodeURIComponent(fileName)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '읽기 실패');
+      currentEpisodeRaw = data.content || '';
+      document.getElementById('viewerContent').textContent = currentEpisodeRaw;
+    } catch (err) {
+      document.getElementById('viewerContent').textContent = '불러오기 오류: ' + err.message;
+    }
+  }
+
+  function backToEpisodeList() {
+    document.getElementById('episodeListBox').style.display = 'block';
+    document.getElementById('viewerBox').style.display = 'none';
+  }
+
+  function editCurrentEpisode() {
+    closeModal('detailModal');
+    populateFolderSelect('edFolderSelect');
+    setEditorMode('existing');
+    document.getElementById('edFolderSelect').value = currentNovel.folder;
+    document.getElementById('edFileName').value = currentEpisodeName;
+    document.getElementById('edContent').value = currentEpisodeRaw;
+    openModal('editorModal');
+  }
+
+  function populateFolderSelect(id) {
+    const sel = document.getElementById(id);
+    if (novels.length === 0) {
+      sel.innerHTML = `<option value="">(기존 작품 없음)</option>`;
+    } else {
+      sel.innerHTML = novels.map(n => `<option value="${escapeHtml(n.folder)}">${escapeHtml(n.title)} (${escapeHtml(n.folder)})</option>`).join('');
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+  function escapeJs(s) {
+    return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  }
+
+  loadLibrary();
+</script>
+</body>
+</html>
