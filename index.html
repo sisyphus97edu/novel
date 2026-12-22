@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MY ARCHIVE - 개인용 다크 모드 웹소설 서재</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans KR & Noto Serif KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans KR"', 'sans-serif'],
+            serif: ['"Noto Serif KR"', 'serif'],
+          },
+          colors: {
+            bgBase: '#0b0d12',
+            bgPanel: '#13161f',
+            bgCard: '#171b26',
+            bgHover: '#1f2433',
+            borderSubtle: '#262c3d',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 고정 높이/내부 스크롤 완전 제거: 일반 웹페이지처럼 자연스러운 전체 스크롤 */
+    html, body {
+      background-color: #0b0d12;
+      color: #e2e8f0;
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    /* 유리 질감 상단 바 */
+    .glass-bar {
+      background: rgba(11, 13, 18, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* 커스텀 마크다운 시스템 창 [box]...[/box] */
+    .md-system-box {
+      background: linear-gradient(135deg, rgba(30, 36, 54, 0.92), rgba(19, 22, 31, 0.96));
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      box-shadow: 0 0 24px rgba(99, 102, 241, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 1.1rem 1.3rem;
+      margin: 1.5rem 0;
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      font-size: 0.95rem;
+      line-height: 1.75;
+    }
+
+    /* 색상 붓(도장) 모드 활성 시 미리보기 문단 호버 효과 */
+    .brush-active .preview-line {
+      cursor: crosshair;
+      border-radius: 8px;
+      padding: 2px 6px;
+      margin-left: -6px;
+      margin-right: -6px;
+      transition: background-color 0.15s ease, outline 0.15s ease;
+    }
+    .brush-active .preview-line:hover {
+      background-color: rgba(255, 255, 255, 0.06);
+      outline: 1px dashed rgba(129, 140, 248, 0.6);
+    }
+
+    /* 드래그 앤 드롭 영역 활성 효과 */
+    .dropzone-active {
+      border-color: #6366f1 !important;
+      background-color: rgba(99, 102, 241, 0.08) !important;
+    }
+
+    /* 본문 색상 태그 스타일 */
+    .c-red { color: #fb7185; }
+    .c-blue { color: #60a5fa; }
+    .c-gold { color: #fbbf24; }
+    .c-green { color: #34d399; }
+    .c-purple { color: #c084fc; }
+  </style>
+</head>
+<body class="selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- 전역 토스트 메시지 컨테이너 -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[160] flex flex-col gap-2 pointer-events-none w-[92%] max-w-sm"></div>
+
+  <!-- ========================================================= -->
+  <!-- 1. 로그인 화면 (Google 계정 로그인 단일 버튼)             -->
+  <!-- ========================================================= -->
+  <section id="login-view" class="min-h-screen flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md bg-bgPanel border border-borderSubtle rounded-2xl p-8 shadow-2xl">
+      <div class="flex flex-col items-center text-center mb-8">
+        <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center mb-4">
+          <svg class="w-7 h-7 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight text-white">MY ARCHIVE</h1>
+        <p class="text-sm text-slate-400 mt-1.5">개인용 다크 모드 멀티미디어 웹소설 서재</p>
+      </div>
+
+      <button
+        id="google-login-btn"
+        type="button"
+        class="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-semibold text-sm shadow-lg transition active:scale-[0.99] flex items-center justify-center gap-3"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+        <span>Google 계정으로 로그인</span>
+      </button>
+
+      <p class="text-[11px] text-slate-500 text-center mt-4 leading-relaxed">
+        개인 전용 아카이브입니다.<br/>클릭하면 서재로 입장합니다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 2. 서재 메인 화면 (배너 없는 깔끔한 목록, 100+ 대비)      -->
+  <!-- ========================================================= -->
+  <div id="library-view" class="hidden">
+    <header class="glass-bar sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- 브랜드 -->
+        <button onclick="showLibrary()" class="flex items-center gap-2.5 text-left">
+          <div class="w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center">
+            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+          </div>
+          <span class="font-bold tracking-tight text-white text-base sm:text-lg">MY ARCHIVE</span>
+        </button>
+
+        <!-- 상단 액션 버튼 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            onclick="openUploadModal()"
+            class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-medium transition flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <span>파일 업로드</span>
+          </button>
+
+          <button
+            onclick="openEditorView()"
+            class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-medium transition flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            <span>MD 작성기</span>
+          </button>
+
+          <label class="cursor-pointer px-3 py-2 rounded-xl bg-bgCard hover:bg-bgHover border border-borderSubtle text-slate-200 text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>로컬 불러오기 (.md)</span>
+            <input id="local-file-input" type="file" accept=".md,.txt,image/*,video/*" multiple class="hidden" />
+          </label>
+
+          <button
+            onclick="openDriveModal()"
+            class="px-3 py-2 rounded-xl bg-bgCard hover:bg-bgHover border border-borderSubtle text-slate-200 text-xs sm:text-sm font-medium transition flex items-center gap-1.5"
+          >
+            <span id="drive-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>Drive 연결됨</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <!-- 컨트롤 바: 상태 필터 / 검색 / 정렬 / 보기 전환 -->
+      <div class="bg-bgPanel border border-borderSubtle rounded-2xl p-4 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-center gap-1.5 bg-bgBase p-1 rounded-xl border border-borderSubtle self-start">
+          <button onclick="setStatusFilter('전체')" data-status="전체" class="status-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">전체</button>
+          <button onclick="setStatusFilter('연재중')" data-status="연재중" class="status-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">연재중</button>
+          <button onclick="setStatusFilter('완료')" data-status="완료" class="status-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">완료</button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 lg:max-w-2xl lg:justify-end">
+          <div class="relative flex-1 sm:max-w-xs">
+            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="제목, 장르, 소개 검색..."
+              class="w-full bg-bgBase border border-borderSubtle rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          <select
+            id="sort-select"
+            class="bg-bgBase border border-borderSubtle rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-indigo-500"
+          >
+            <option value="latest">최신 수정순</option>
+            <option value="oldest">오래된순</option>
+            <option value="asc">가나다순</option>
+            <option value="desc">가나다 역순</option>
+          </select>
+
+          <div class="flex items-center bg-bgBase border border-borderSubtle rounded-xl p-1 self-start sm:self-auto">
+            <button id="view-card-btn" onclick="setViewMode('card')" class="px-3 py-1 rounded-lg text-xs font-medium transition">카드형</button>
+            <button id="view-list-btn" onclick="setViewMode('list')" class="px-3 py-1 rounded-lg text-xs font-medium transition">목록형</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mb-4 px-1">
+        <p class="text-xs text-slate-400">총 <span id="result-count" class="text-white font-semibold">0</span>개 작품</p>
+      </div>
+
+      <!-- 카드형 그리드 -->
+      <div id="novels-card-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <!-- 목록형 테이블 (100+ 작품 최적화) -->
+      <div id="novels-list-wrap" class="hidden bg-bgPanel border border-borderSubtle rounded-2xl overflow-x-auto">
+        <table class="w-full text-left text-sm min-w-[640px]">
+          <thead class="bg-bgBase/80 text-xs text-slate-400 border-b border-borderSubtle">
+            <tr>
+              <th class="py-3.5 px-4 font-medium">제목</th>
+              <th class="py-3.5 px-4 font-medium">장르</th>
+              <th class="py-3.5 px-4 font-medium">상태</th>
+              <th class="py-3.5 px-4 font-medium">회차 수</th>
+              <th class="py-3.5 px-4 font-medium">최종 수정일</th>
+              <th class="py-3.5 px-4 font-medium text-right">관리</th>
+            </tr>
+          </thead>
+          <tbody id="novels-list-body" class="divide-y divide-borderSubtle/70"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 3. 회차 목록 화면                                         -->
+  <!-- ========================================================= -->
+  <div id="chapters-view" class="hidden">
+    <header class="glass-bar sticky top-0 z-30">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+        <button onclick="showLibrary()" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-bgCard text-xs sm:text-sm font-medium transition">
+          ← 서재로 돌아가기
+        </button>
+        <span id="chap-header-title" class="text-sm font-semibold text-white truncate"></span>
+        <button onclick="openPreviewModal(activeNovel.id)" class="px-3 py-1.5 rounded-lg bg-bgCard hover:bg-bgHover border border-borderSubtle text-xs text-slate-200 transition">
+          미리보기
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+      <div class="bg-bgPanel border border-borderSubtle rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row gap-6 mb-8">
+        <div id="chap-cover" class="w-36 aspect-[3/4] mx-auto sm:mx-0 rounded-xl overflow-hidden bg-bgBase border border-white/10 shrink-0"></div>
+        <div class="flex-1 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span id="chap-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium"></span>
+              <span id="chap-genre" class="px-2.5 py-0.5 rounded-full bg-bgCard border border-borderSubtle text-xs text-slate-300"></span>
+              <span id="chap-updated" class="text-xs text-slate-500"></span>
+            </div>
+            <h2 id="chap-title" class="text-2xl font-bold text-white"></h2>
+            <p id="chap-intro" class="text-sm text-slate-300 leading-relaxed mt-3 whitespace-pre-line"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="chap-first-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition">
+              첫 화부터 읽기
+            </button>
+            <button onclick="openUploadModal(activeNovel.folder)" class="px-4 py-2.5 rounded-xl bg-bgCard hover:bg-bgHover border border-borderSubtle text-slate-200 text-sm font-medium transition">
+              이미지/파일 추가
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="text-sm font-semibold text-slate-300 mb-3 px-1">회차 목록</h3>
+      <div id="chapters-list" class="space-y-2.5"></div>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 4. 자연스러운 전체 페이지 스크롤 뷰어                     -->
+  <!-- ========================================================= -->
+  <div id="reader-view" class="hidden">
+    <header class="glass-bar sticky top-0 z-30">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+        <button id="reader-back-btn" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-bgCard text-xs sm:text-sm font-medium transition shrink-0">
+          ← 목록으로
+        </button>
+        <div class="text-center min-w-0 flex-1 px-2">
+          <div id="reader-novel-name" class="text-[11px] text-indigo-300 truncate"></div>
+          <div id="reader-chapter-name" class="text-xs sm:text-sm font-semibold text-white truncate"></div>
+        </div>
+        <button onclick="openEditorWithCurrent()" class="px-3 py-1.5 rounded-lg bg-bgCard hover:bg-bgHover border border-borderSubtle text-xs text-slate-200 transition shrink-0">
+          에디터로 열기
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-5 sm:px-8 pt-10 pb-24">
+      <article id="reader-article" class="font-serif text-[18px] leading-[1.95] text-[#e2e8f0] break-keep"></article>
+
+      <div class="mt-20 pt-8 border-t border-borderSubtle flex items-center justify-between gap-3">
+        <button id="prev-chap-btn" class="px-4 py-2.5 rounded-xl bg-bgPanel hover:bg-bgHover border border-borderSubtle text-xs sm:text-sm text-slate-200 disabled:opacity-35 disabled:cursor-not-allowed transition">
+          ← 이전 화
+        </button>
+        <button onclick="openChapters(activeNovel.id)" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm text-slate-400 hover:text-white hover:bg-bgCard transition">
+          목록으로
+        </button>
+        <button id="next-chap-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm text-white font-medium disabled:opacity-35 disabled:cursor-not-allowed transition">
+          다음 화 →
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 5. MD 작성기 (일괄 변환 + 색상 붓 + 드라이브 바로 저장)   -->
+  <!-- ========================================================= -->
+  <div id="editor-view" class="hidden">
+    <header class="glass-bar sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <button onclick="showLibrary()" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-bgCard text-xs sm:text-sm font-medium transition">
+            ← 서재로
+          </button>
+          <span class="font-bold text-white text-sm sm:text-base">MD 작성기</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="copyEditorCode()" class="px-3 py-2 rounded-xl bg-bgCard hover:bg-bgHover border border-borderSubtle text-xs font-medium text-slate-200 transition">
+            전체 코드 복사
+          </button>
+          <button onclick="downloadEditorMd()" class="px-3 py-2 rounded-xl bg-bgCard hover:bg-bgHover border border-borderSubtle text-xs font-medium text-slate-200 transition">
+            .md 다운로드
+          </button>
+          <button onclick="openSaveModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white shadow-lg transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+            <span>구글 드라이브에 저장</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+      <!-- [기능 A] 인물/기호별 대사 색 일괄 변환 -->
+      <section class="bg-bgPanel border border-borderSubtle rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold text-white">인물/기호별 대사 색 일괄 변환</h2>
+            <p class="text-xs text-slate-400 mt-0.5">예: <code class="text-indigo-300">카엘: "..."</code> 또는 <code class="text-indigo-300">ㅋ "..."</code> 형태의 줄을 한 번에 색상 태그로 감쌉니다.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+              <input id="hide-speaker-checkbox" type="checkbox" class="accent-indigo-500 w-4 h-4 rounded" />
+              <span>기호/이름표 자동 숨기기</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs text-amber-200/90 cursor-pointer select-none">
+              <input id="auto-thought-checkbox" type="checkbox" checked class="accent-amber-400 w-4 h-4 rounded" />
+              <span>작은따옴표('...') / 괄호(...) 생각 자동 기울임</span>
+            </label>
+            <button
+              onclick="applySpeakerBatchColor()"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
+            >
+              대사 색 일괄 적용
+            </button>
+          </div>
+        </div>
+
+        <div id="speaker-rules-list" class="flex flex-wrap gap-2 mb-3"></div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            id="new-rule-name"
+            type="text"
+            placeholder="이름 또는 기호 (예: 라온, @)"
+            class="bg-bgBase border border-borderSubtle rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+          />
+          <select id="new-rule-color" class="bg-bgBase border border-borderSubtle rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+            <option value="red">빨강 (red)</option>
+            <option value="blue">파랑 (blue)</option>
+            <option value="gold">금색 (gold)</option>
+            <option value="green">초록 (green)</option>
+            <option value="purple">보라 (purple)</option>
+          </select>
+          <button onclick="addSpeakerRule()" class="px-3 py-1.5 rounded-lg bg-bgCard hover:bg-bgHover border border-borderSubtle text-xs text-indigo-300 font-medium transition">
+            + 규칙 추가
+          </button>
+        </div>
+      </section>
+
+      <!-- 원클릭 서식 툴바 & [기능 B] 색상 붓(도장) 모드 -->
+      <section class="bg-bgPanel border border-borderSubtle rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-semibold text-slate-500 mr-1">서식:</span>
+          <button onclick="wrapSelection('red')" class="px-2.5 py-1.5 rounded-lg bg-bgBase hover:bg-bgHover border border-rose-500/40 text-xs text-rose-400">빨강</button>
+          <button onclick="wrapSelection('blue')" class="px-2.5 py-1.5 rounded-lg bg-bgBase hover:bg-bgHover border border-sky-500/40 text-xs text-sky-400">파랑</button>
+          <button onclick="wrapSelection('gold')" class="px-2.5 py-1.5 rounded-lg bg-bgBase hover:bg-bgHover border border-amber-500/40 text-xs text-amber-300">금색</button>
+          <button onclick="wrapSelection('green')" class="px-2.5 py-1.5 rounded-lg bg-bgBase hover:bg-bgHover border border-emerald-500/40 text-xs text-emerald-400">초록</button>
+          <button onclick="wrapSelection('purple')" class="px-2.5 py-1.5 rounded-lg bg-bgBase hover:bg-bgHover border border-purple-500/40 text-xs text-purple-400">보라</button>
+          <span class="w-px h-5 bg-borderSubtle mx-1"></span>
+          <button onclick="wrapSelection('box')" class="px-2.5 py-1.5 rounded-lg bg-bgBase hover:bg-bgHover border border-indigo-400/40 text-xs text-indigo-300">시스템 창</button>
+          <button onclick="wrapMarkdown('**', '**')" class="px-2.5 py-1.5 rounded-lg bg-bgBase hover:bg-bgHover border border-borderSubtle text-xs font-bold text-slate-200">B</button>
+          <button onclick="wrapMarkdown('*', '*')" class="px-2.5 py-1.5 rounded-lg bg-bgBase hover:bg-bgHover border border-borderSubtle text-xs italic text-slate-200">I</button>
+          <button onclick="insertLinePrefix('> ')" class="px-2.5 py-1.5 rounded-lg bg-bgBase hover:bg-bgHover border border-borderSubtle text-xs text-slate-200">인용</button>
+          <button onclick="insertLinePrefix('## ')" class="px-2.5 py-1.5 rounded-lg bg-bgBase hover:bg-bgHover border border-borderSubtle text-xs text-slate-200">소제목</button>
+          <span class="w-px h-5 bg-borderSubtle mx-1"></span>
+          <button onclick="insertMediaTemplate('image')" class="px-2.5 py-1.5 rounded-lg bg-bgBase hover:bg-bgHover border border-borderSubtle text-xs text-slate-200">이미지</button>
+          <button onclick="insertMediaTemplate('gif')" class="px-2.5 py-1.5 rounded-lg bg-bgBase hover:bg-bgHover border border-borderSubtle text-xs text-slate-200">GIF</button>
+          <button onclick="insertMediaTemplate('video')" class="px-2.5 py-1.5 rounded-lg bg-bgBase hover:bg-bgHover border border-borderSubtle text-xs text-slate-200">영상</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 pt-2 lg:pt-0 border-t lg:border-t-0 border-borderSubtle">
+          <span class="text-[11px] font-semibold text-indigo-300 mr-1">색상 붓 모드:</span>
+          <button onclick="setBrushColor(null)" data-brush="none" class="brush-btn px-2.5 py-1 rounded-lg text-xs border transition">해제</button>
+          <button onclick="setBrushColor('red')" data-brush="red" class="brush-btn px-2.5 py-1 rounded-lg text-xs border transition">빨강</button>
+          <button onclick="setBrushColor('blue')" data-brush="blue" class="brush-btn px-2.5 py-1 rounded-lg text-xs border transition">파랑</button>
+          <button onclick="setBrushColor('gold')" data-brush="gold" class="brush-btn px-2.5 py-1 rounded-lg text-xs border transition">금색</button>
+          <button onclick="setBrushColor('green')" data-brush="green" class="brush-btn px-2.5 py-1 rounded-lg text-xs border transition">초록</button>
+          <button onclick="setBrushColor('purple')" data-brush="purple" class="brush-btn px-2.5 py-1 rounded-lg text-xs border transition">보라</button>
+          <span class="w-px h-5 bg-borderSubtle mx-1"></span>
+          <button
+            id="brush-italic-btn"
+            onclick="toggleBrushItalic()"
+            class="px-2.5 py-1 rounded-lg text-xs italic border border-borderSubtle bg-bgBase text-slate-400 hover:text-white transition"
+          >
+            생각 기울임 (이탤릭)
+          </button>
+        </div>
+      </section>
+
+      <!-- 좌우(PC) / 상하(모바일) 분할 편집기 & 실시간 미리보기 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <div class="bg-bgPanel border border-borderSubtle rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <label for="editor-textarea" class="text-xs font-semibold text-slate-300">원고 / 마크다운 입력</label>
+            <input
+              id="editor-filename"
+              type="text"
+              value="001화.md"
+              class="bg-bgBase border border-borderSubtle rounded-lg px-2.5 py-1 text-[11px] text-slate-300 w-36 focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+          <textarea
+            id="editor-textarea"
+            rows="22"
+            class="w-full bg-bgBase border border-borderSubtle rounded-xl p-4 text-sm font-mono text-slate-100 leading-relaxed focus:outline-none focus:border-indigo-500 resize-y"
+          ></textarea>
+        </div>
+
+        <div class="bg-bgPanel border border-borderSubtle rounded-2xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-borderSubtle">
+            <span class="text-xs font-semibold text-slate-300">실시간 미리보기</span>
+            <span id="brush-status-label" class="text-[11px] text-slate-500">붓 모드 꺼짐</span>
+          </div>
+          <div id="editor-preview" class="font-serif text-[17px] leading-[1.9] text-[#e2e8f0] break-keep min-h-[420px]"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 6. 미리보기 팝업창 (모달)                                 -->
+  <!-- ========================================================= -->
+  <div id="preview-modal" onclick="closePreviewModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div onclick="event.stopPropagation()" class="w-full max-w-2xl bg-bgPanel border border-borderSubtle rounded-2xl shadow-2xl overflow-hidden">
+      <div class="p-6 flex flex-col sm:flex-row gap-6">
+        <div id="pm-cover" class="w-36 sm:w-44 aspect-[3/4] mx-auto sm:mx-0 rounded-xl overflow-hidden bg-bgBase border border-white/10 shrink-0"></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 mb-2.5">
+            <span id="pm-status" class="px-2.5 py-0.5 rounded-full text-xs font-medium"></span>
+            <span id="pm-genre" class="px-2.5 py-0.5 rounded-full bg-bgCard border border-borderSubtle text-xs text-slate-300"></span>
+          </div>
+          <h3 id="pm-title" class="text-2xl font-bold text-white"></h3>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400 mt-2">
+            <span id="pm-chapters"></span>
+            <span id="pm-updated"></span>
+          </div>
+          <div class="mt-4 pt-4 border-t border-borderSubtle">
+            <div class="text-[11px] font-semibold text-slate-500 mb-1.5">소개</div>
+            <p id="pm-intro" class="text-sm text-slate-300 leading-relaxed whitespace-pre-line"></p>
+          </div>
+        </div>
+      </div>
+      <div class="px-6 py-4 bg-bgBase/60 border-t border-borderSubtle flex flex-wrap justify-end gap-2">
+        <button onclick="closePreviewModal()" class="px-4 py-2 rounded-xl bg-bgCard hover:bg-bgHover border border-borderSubtle text-xs sm:text-sm text-slate-300 transition">닫기</button>
+        <button id="pm-list-btn" class="px-4 py-2 rounded-xl bg-bgCard hover:bg-bgHover border border-borderSubtle text-xs sm:text-sm text-white transition">회차 목록 보기</button>
+        <button id="pm-read-btn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-medium text-white transition">첫 화부터 읽기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 7. NEW: 구글 드라이브에 저장 팝업창 (MD 작성기에서 열림)   -->
+  <!-- ========================================================= -->
+  <div id="save-modal" onclick="closeSaveModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div onclick="event.stopPropagation()" class="w-full max-w-lg bg-bgPanel border border-borderSubtle rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-borderSubtle flex items-center justify-between">
+        <h3 class="font-semibold text-white text-base">구글 드라이브에 저장</h3>
+        <button onclick="closeSaveModal()" class="text-slate-400 hover:text-white text-sm px-2 py-1">닫기 ✕</button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <!-- 탭 전환 -->
+        <div class="grid grid-cols-2 gap-1.5 bg-bgBase p-1 rounded-xl border border-borderSubtle">
+          <button id="save-tab-existing" onclick="setSaveMode('existing')" class="py-2 rounded-lg text-xs sm:text-sm font-medium transition">
+            기존 작품에 이어서 저장
+          </button>
+          <button id="save-tab-new" onclick="setSaveMode('new')" class="py-2 rounded-lg text-xs sm:text-sm font-medium transition">
+            + 새 작품(새 폴더) 만들기
+          </button>
+        </div>
+
+        <!-- 기존 작품 모드 -->
+        <div id="save-existing-fields" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">저장할 작품 폴더 선택</label>
+            <select id="save-existing-select" onchange="suggestNextEpisodeFilename()" class="w-full bg-bgBase border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">저장할 파일명 (덮어쓰기 가능)</label>
+            <input id="save-existing-filename" type="text" placeholder="002화.md" class="w-full bg-bgBase border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-indigo-500" />
+            <p class="text-[11px] text-slate-500 mt-1">기존 마지막 회차를 기준으로 다음 번호가 자동 제안됩니다.</p>
+          </div>
+        </div>
+
+        <!-- 새 작품 모드 -->
+        <div id="save-new-fields" class="hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">폴더명 (고유값)</label>
+              <input id="save-new-folder" type="text" placeholder="예: 새로운소설" class="w-full bg-bgBase border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">작품명</label>
+              <input id="save-new-title" type="text" placeholder="예: 새로운 소설" class="w-full bg-bgBase border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">장르</label>
+              <input id="save-new-genre" type="text" placeholder="예: 판타지, SF" class="w-full bg-bgBase border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">상태</label>
+              <select id="save-new-status" class="w-full bg-bgBase border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                <option value="연재중">연재중</option>
+                <option value="완료">완료</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">소개</label>
+            <textarea id="save-new-intro" rows="2" placeholder="작품의 간단한 줄거리나 메모..." class="w-full bg-bgBase border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">첫 회차 파일명</label>
+            <input id="save-new-filename" type="text" value="001화.md" class="w-full bg-bgBase border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-bgBase/60 border-t border-borderSubtle flex justify-end gap-2">
+        <button onclick="closeSaveModal()" class="px-4 py-2 rounded-xl bg-bgCard hover:bg-bgHover border border-borderSubtle text-xs sm:text-sm text-slate-300 transition">취소</button>
+        <button id="confirm-save-btn" onclick="confirmSaveToDrive()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-semibold text-white transition">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 8. NEW: 파일 업로드 팝업창 (상단 '파일 업로드' 버튼)      -->
+  <!-- ========================================================= -->
+  <div id="upload-modal" onclick="closeUploadModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div onclick="event.stopPropagation()" class="w-full max-w-lg bg-bgPanel border border-borderSubtle rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-borderSubtle flex items-center justify-between">
+        <h3 class="font-semibold text-white text-base">파일 업로드 (이미지 / 영상 / .md)</h3>
+        <button onclick="closeUploadModal()" class="text-slate-400 hover:text-white text-sm px-2 py-1">닫기 ✕</button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-2 gap-1.5 bg-bgBase p-1 rounded-xl border border-borderSubtle">
+          <button id="upload-tab-existing" onclick="setUploadMode('existing')" class="py-2 rounded-lg text-xs sm:text-sm font-medium transition">
+            기존 작품에 올리기
+          </button>
+          <button id="upload-tab-new" onclick="setUploadMode('new')" class="py-2 rounded-lg text-xs sm:text-sm font-medium transition">
+            + 새 작품(새 폴더) 만들기
+          </button>
+        </div>
+
+        <div id="upload-existing-fields">
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">업로드할 작품 폴더 선택</label>
+          <select id="upload-existing-select" class="w-full bg-bgBase border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
+        </div>
+
+        <div id="upload-new-fields" class="hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">폴더명</label>
+              <input id="upload-new-folder" type="text" placeholder="예: 새작품폴더" class="w-full bg-bgBase border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">작품명</label>
+              <input id="upload-new-title" type="text" placeholder="예: 새 작품 제목" class="w-full bg-bgBase border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">장르</label>
+              <input id="upload-new-genre" type="text" placeholder="예: 판타지" class="w-full bg-bgBase border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">상태</label>
+              <select id="upload-new-status" class="w-full bg-bgBase border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                <option value="연재중">연재중</option>
+                <option value="완료">완료</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">소개</label>
+            <textarea id="upload-new-intro" rows="2" placeholder="작품 소개..." class="w-full bg-bgBase border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+          </div>
+        </div>
+
+        <!-- 드래그 앤 드롭 영역 -->
+        <div>
+          <label
+            id="upload-dropzone"
+            for="upload-file-input"
+            class="flex flex-col items-center justify-center border-2 border-dashed border-borderSubtle hover:border-indigo-500/70 rounded-2xl p-6 cursor-pointer transition bg-bgBase/50 text-center"
+          >
+            <svg class="w-8 h-8 text-indigo-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+            <span class="text-xs sm:text-sm text-slate-200 font-medium">파일을 끌어다 놓거나 클릭하여 선택</span>
+            <span class="text-[11px] text-slate-500 mt-1">.jpg, .png, .gif, .mp4, .md 지원</span>
+            <input id="upload-file-input" type="file" accept="image/*,video/mp4,.md,.txt" class="hidden" />
+          </label>
+
+          <div id="upload-file-preview" class="hidden mt-3 p-3 rounded-xl bg-bgBase border border-borderSubtle flex items-center gap-3">
+            <img id="upload-preview-thumb" class="hidden w-12 h-12 rounded-lg object-cover border border-white/10" />
+            <div class="min-w-0 flex-1">
+              <div id="upload-preview-name" class="text-xs font-medium text-white truncate"></div>
+              <div id="upload-preview-size" class="text-[11px] text-slate-500"></div>
+            </div>
+          </div>
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer select-none">
+          <input id="upload-is-cover" type="checkbox" class="accent-indigo-500 w-4 h-4 rounded" />
+          <span>표지 이미지로 설정 (구글 시트 <code class="text-indigo-300">표지파일</code> 열 자동 갱신)</span>
+        </label>
+      </div>
+
+      <div class="px-6 py-4 bg-bgBase/60 border-t border-borderSubtle flex justify-end gap-2">
+        <button onclick="closeUploadModal()" class="px-4 py-2 rounded-xl bg-bgCard hover:bg-bgHover border border-borderSubtle text-xs sm:text-sm text-slate-300 transition">취소</button>
+        <button id="confirm-upload-btn" onclick="confirmUploadToDrive()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white transition">업로드</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 9. Drive 연결 설정 모달 (7개 열 + 단일 폴더 구조 + URL)   -->
+  <!-- ========================================================= -->
+  <div id="drive-modal" onclick="closeDriveModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div onclick="event.stopPropagation()" class="w-full max-w-2xl bg-bgPanel border border-borderSubtle rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 border-b border-borderSubtle flex items-center justify-between">
+        <h3 class="font-semibold text-white">Google 시트 & 드라이브 연동 설정</h3>
+        <button onclick="closeDriveModal()" class="text-slate-400 hover:text-white text-sm px-2 py-1">닫기 ✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-6">
+        <!-- Apps Script 웹 앱 URL 저장 -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Google Apps Script 웹 앱 URL</label>
+          <div class="flex gap-2">
+            <input
+              id="gas-url-input"
+              type="url"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              class="flex-1 bg-bgBase border border-borderSubtle rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+            />
+            <button onclick="saveGasUrl()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition shrink-0">저장</button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1.5">Apps Script 배포 URL을 저장하면 '구글 드라이브에 저장' 및 '파일 업로드'가 해당 주소로 자동 전송됩니다.</p>
+        </div>
+
+        <!-- 단일 폴더 구조 안내 -->
+        <div>
+          <div class="text-xs font-semibold text-slate-300 mb-2">권장 단일 폴더 구조</div>
+          <pre class="bg-bgBase border border-borderSubtle rounded-xl p-4 text-xs text-indigo-200 font-mono leading-relaxed overflow-x-auto">내웹소설서재/
+└── 작품폴더/
+    ├── cover.jpg        (표지 이미지)
+    ├── 001화.md         (회차 파일)
+    ├── 002화.md
+    └── 001_장면.png     (본문 이미지 / GIF / 영상)</pre>
+        </div>
+
+        <!-- 구글 시트 7개 열 -->
+        <div>
+          <div class="text-xs font-semibold text-slate-300 mb-2">구글 시트 7개 열 구성 (첫 행 헤더)</div>
+          <div class="overflow-x-auto border border-borderSubtle rounded-xl">
+            <table class="w-full text-left text-xs min-w-[540px]">
+              <thead class="bg-bgBase text-indigo-300 border-b border-borderSubtle">
+                <tr>
+                  <th class="px-3 py-2">폴더명</th>
+                  <th class="px-3 py-2">작품명</th>
+                  <th class="px-3 py-2">상태</th>
+                  <th class="px-3 py-2">장르</th>
+                  <th class="px-3 py-2">표지파일</th>
+                  <th class="px-3 py-2">소개</th>
+                  <th class="px-3 py-2">수정일</th>
+                </tr>
+              </thead>
+              <tbody class="text-slate-400">
+                <tr>
+                  <td class="px-3 py-2 font-mono">붉은달의기록</td>
+                  <td class="px-3 py-2">붉은 달의 기록</td>
+                  <td class="px-3 py-2 text-indigo-400">연재중</td>
+                  <td class="px-3 py-2">다크 판타지</td>
+                  <td class="px-3 py-2 font-mono">cover.jpg</td>
+                  <td class="px-3 py-2">통합 소개 및 줄거리</td>
+                  <td class="px-3 py-2 font-mono">2026-12-22</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 10. 이미지/미디어 라이트박스 모달                         -->
+  <!-- ========================================================= -->
+  <div id="lightbox" onclick="closeLightbox()" class="fixed inset-0 z-[120] hidden items-center justify-center bg-black/90 backdrop-blur-md p-4 cursor-zoom-out">
+    <div id="lightbox-inner" onclick="event.stopPropagation()" class="max-w-5xl w-full flex flex-col items-center gap-3"></div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 유틸리티 & 샘플 데이터
+    // =========================================================
+    const getToday = () => new Date().toISOString().slice(0, 10);
+
+    const makeCoverSvg = (c1, c2, accent, label) => `
+      <svg viewBox="0 0 300 400" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g-${label}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${c1}"/>
+            <stop offset="100%" stop-color="${c2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="300" height="400" fill="url(#g-${label})"/>
+        <circle cx="150" cy="145" r="72" fill="${accent}" opacity="0.22"/>
+        <circle cx="150" cy="145" r="44" fill="${accent}" opacity="0.45"/>
+        <path d="M0 300 Q80 250 155 290 T300 270 L300 400 L0 400 Z" fill="#0b0d12" opacity="0.82"/>
+      </svg>`;
+
+    let novels = [
+      {
+        id: 'n1',
+        folder: '붉은달의기록',
+        title: '붉은 달의 기록',
+        genre: '다크 판타지',
+        status: '연재중',
+        coverFile: 'cover.jpg',
+        coverUrl: '',
+        updatedAt: '2026-12-22',
+        intro: '붉은 달이 떠오른 밤, 각성한 기록자 카엘이 시스템 경고와 마법의 잔상을 따라 균열의 중심을 파헤치는 이야기.',
+        coverSvg: makeCoverSvg('#1e0b16', '#0d1020', '#fb7185', 'n1'),
+        chapters: [
+          {
+            fileName: '001화.md',
+            title: '001화. 붉은 달이 뜨는 밤',
+            date: '2026-12-22',
+            markdown: `## 1화. 붉은 달이 뜨는 밤
+
+고요한 숲속에 차가운 바람이 불어왔다.
+
+[red]카엘: "검을 뽑아라. 안개가 이상하다."[/red]
+[red]*카엘: '불길한 예감이 드는군.'*[/red]
+[blue]세라: "아직은 때가 아니야. 저기 위를 봐."[/blue]
+*[blue](무언가 거대한 것이 움직이고 있어.)[/blue]*
+
+![붉은 달이 뜬 고목 숲](https://placehold.co/800x420/1b0d19/fda4af?text=Red+Moon+Forest)
+
+[box]
+[gold]■ 시스템 경고 ■[/gold]
+현재 구역의 마력 농도가 임계치를 초과했습니다.
+위험 등급: [red]S급[/red]
+[/box]
+
+> 바람이 멈춘 순간, 균열의 문이 조용히 열렸다.
+
+**카엘**은 숨을 고르며 *마법진*을 전개했다.`
+          },
+          {
+            fileName: '002화.md',
+            title: '002화. 균열 너머의 속삭임',
+            date: '2026-12-20',
+            markdown: `## 2화. 균열 너머의 속삭임
+
+[blue]세라: "여긴 시간이 멈춘 것 같아."[/blue]
+[red]카엘: "내 뒤에 붙어 있어."[/red]`
+          }
+        ]
+      },
+      {
+        id: 'n2',
+        folder: '별의연대기',
+        title: '별의 연대기',
+        genre: 'SF · 모험',
+        status: '연재중',
+        coverFile: 'cover.jpg',
+        coverUrl: '',
+        updatedAt: '2026-12-19',
+        intro: '은하 외곽에서 사라진 탐사선의 마지막 항해 기록을 추적하는 파일럿의 성간 서사시.',
+        coverSvg: makeCoverSvg('#0a1628', '#150d28', '#60a5fa', 'n2'),
+        chapters: [
+          {
+            fileName: '001화.md',
+            title: '001화. 침묵하는 궤도',
+            date: '2026-12-19',
+            markdown: `## 1화. 침묵하는 궤도\n\n[box]\n[blue]SYSTEM LOG :: STAR-09[/blue]\n미지의 신호가 포착되었습니다.\n[/box]\n\n[blue]"항로를 수정한다. 전원 착석."[/blue]`
+          }
+        ]
+      },
+      {
+        id: 'n3',
+        folder: '심연의연금술사',
+        title: '심연의 연금술사',
+        genre: '판타지 · 미스터리',
+        status: '완료',
+        coverFile: 'cover.jpg',
+        coverUrl: '',
+        updatedAt: '2026-12-10',
+        intro: '금지된 연금술서를 손에 넣은 제자가 스승이 남긴 마지막 시약을 완성해 나가는 이야기.',
+        coverSvg: makeCoverSvg('#0c1b18', '#0b0e14', '#34d399', 'n3'),
+        chapters: [
+          {
+            fileName: '001화.md',
+            title: '001화. 첫 번째 시약',
+            date: '2026-12-10',
+            markdown: `## 1화. 첫 번째 시약\n\n[green]"모든 대가는 등가로 치러진다."[/green]\n[green]*'과연 정말 그럴까.'*[/green]`
+          }
+        ]
+      },
+      {
+        id: 'n4',
+        folder: '가면의왕좌',
+        title: '가면의 왕좌',
+        genre: '다크 판타지',
+        status: '완료',
+        coverFile: 'cover.jpg',
+        coverUrl: '',
+        updatedAt: '2026-11-28',
+        intro: '얼굴 없는 기사가 폐허가 된 제국의 마지막 왕관을 지키기 위해 벌이는 일곱 밤의 사투.',
+        coverSvg: makeCoverSvg('#1e190b', '#0d0f17', '#fbbf24', 'n4'),
+        chapters: [
+          {
+            fileName: '001화.md',
+            title: '001화. 녹슨 왕관',
+            date: '2026-11-28',
+            markdown: `## 1화. 녹슨 왕관\n\n[gold]"왕좌는 주인을 가리지 않는다."[/gold]`
+          }
+        ]
+      }
+    ];
+
+    // 상태 변수
+    let statusFilter = '전체';
+    let viewMode = 'card';
+    let activeNovel = null;
+    let activeChapIdx = 0;
+    let localMediaMap = {};
+    let saveMode = 'existing';
+    let uploadMode = 'existing';
+    let selectedUploadFile = null;
+    let selectedUploadDataUrl = null;
+
+    // MD 작성기 상태
+    let speakerRules = [
+      { name: '카엘', color: 'red' },
+      { name: '세라', color: 'blue' },
+      { name: 'ㅋ', color: 'red' },
+      { name: 'ㅅ', color: 'blue' }
+    ];
+    let brushColor = null;
+    let brushItalic = false;
+    const COLOR_MAP = {
+      red: { label: '빨강', cls: 'c-red', btn: 'border-rose-500 bg-rose-500/20 text-rose-300' },
+      blue: { label: '파랑', cls: 'c-blue', btn: 'border-sky-500 bg-sky-500/20 text-sky-300' },
+      gold: { label: '금색', cls: 'c-gold', btn: 'border-amber-500 bg-amber-500/20 text-amber-200' },
+      green: { label: '초록', cls: 'c-green', btn: 'border-emerald-500 bg-emerald-500/20 text-emerald-300' },
+      purple: { label: '보라', cls: 'c-purple', btn: 'border-purple-500 bg-purple-500/20 text-purple-300' }
+    };
+
+    function renderCoverHtml(novel) {
+      if (novel.coverUrl) {
+        return `<img src="${novel.coverUrl}" alt="${escapeHtml(novel.title)}" class="w-full h-full object-cover" onerror="this.style.display='none'" />`;
+      }
+      return novel.coverSvg || makeCoverSvg('#1e1b4b', '#0b0d12', '#818cf8', novel.id);
+    }
+
+    // =========================================================
+    // 토스트 알림
+    // =========================================================
+    function showToast(message) {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'px-4 py-2.5 rounded-xl bg-bgCard border border-indigo-500/40 text-xs font-medium text-white text-center shadow-2xl transition-all duration-300 opacity-0 translate-y-2';
+      el.textContent = message;
+      box.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    // =========================================================
+    // 로그인 & 화면 전환
+    // =========================================================
+    function hideAllViews() {
+      ['login-view', 'library-view', 'chapters-view', 'reader-view', 'editor-view'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+    }
+
+    document.getElementById('google-login-btn').addEventListener('click', () => {
+      showLibrary();
+      showToast('Google 계정으로 로그인했습니다.');
+    });
+
+    function showLibrary() {
+      hideAllViews();
+      document.getElementById('library-view').classList.remove('hidden');
+      renderLibrary();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // =========================================================
+    // 서재 필터 / 검색 / 정렬 / 보기 전환
+    // =========================================================
+    function setStatusFilter(status) {
+      statusFilter = status;
+      renderLibrary();
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      renderLibrary();
+    }
+
+    document.getElementById('search-input').addEventListener('input', renderLibrary);
+    document.getElementById('sort-select').addEventListener('change', renderLibrary);
+
+    function statusBadgeClass(status) {
+      return status === '연재중'
+        ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40'
+        : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+    }
+
+    function renderLibrary() {
+      document.querySelectorAll('.status-tab').forEach(btn => {
+        const active = btn.dataset.status === statusFilter;
+        btn.className = `status-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
+          active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+        }`;
+      });
+
+      document.getElementById('view-card-btn').className = `px-3 py-1 rounded-lg text-xs font-medium transition ${
+        viewMode === 'card' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+      }`;
+      document.getElementById('view-list-btn').className = `px-3 py-1 rounded-lg text-xs font-medium transition ${
+        viewMode === 'list' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+      }`;
+
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const sort = document.getElementById('sort-select').value;
+
+      let list = novels.filter(n => {
+        if (statusFilter !== '전체' && n.status !== statusFilter) return false;
+        if (!query) return true;
+        return (
+          n.title.toLowerCase().includes(query) ||
+          n.genre.toLowerCase().includes(query) ||
+          n.intro.toLowerCase().includes(query)
+        );
+      });
+
+      list.sort((a, b) => {
+        if (sort === 'latest') return b.updatedAt.localeCompare(a.updatedAt);
+        if (sort === 'oldest') return a.updatedAt.localeCompare(b.updatedAt);
+        if (sort === 'asc') return a.title.localeCompare(b.title, 'ko');
+        if (sort === 'desc') return b.title.localeCompare(a.title, 'ko');
+        return 0;
+      });
+
+      document.getElementById('result-count').textContent = list.length;
+
+      const cardGrid = document.getElementById('novels-card-grid');
+      const listWrap = document.getElementById('novels-list-wrap');
+      const listBody = document.getElementById('novels-list-body');
+
+      if (viewMode === 'card') {
+        cardGrid.classList.remove('hidden');
+        listWrap.classList.add('hidden');
+        cardGrid.innerHTML = list.map(n => `
+          <div class="bg-bgPanel border border-borderSubtle rounded-2xl overflow-hidden flex flex-col hover:border-indigo-500/40 transition shadow-lg">
+            <div onclick="openChapters('${n.id}')" class="relative aspect-[4/3] w-full overflow-hidden bg-bgBase cursor-pointer">
+              ${renderCoverHtml(n)}
+              <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-medium backdrop-blur-md ${statusBadgeClass(n.status)}">${n.status}</span>
+            </div>
+            <div class="p-4 sm:p-5 flex flex-col gap-3 flex-1">
+              <div onclick="openChapters('${n.id}')" class="cursor-pointer">
+                <h3 class="text-base sm:text-lg font-bold text-white truncate hover:text-indigo-300 transition">${escapeHtml(n.title)}</h3>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400 mt-1">
+                  <span>${escapeHtml(n.genre)}</span>
+                  <span class="text-slate-600">•</span>
+                  <span>총 ${n.chapters.length}화</span>
+                  <span class="text-slate-600">•</span>
+                  <span>${n.updatedAt}</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 mt-auto pt-2">
+                <button onclick="openPreviewModal('${n.id}')" class="py-2 rounded-xl bg-bgCard hover:bg-bgHover border border-borderSubtle text-xs font-medium text-slate-200 transition">미리보기</button>
+                <button onclick="openChapters('${n.id}')" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white transition">회차 목록</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        cardGrid.classList.add('hidden');
+        listWrap.classList.remove('hidden');
+        listBody.innerHTML = list.map(n => `
+          <tr class="hover:bg-bgHover/60 transition">
+            <td onclick="openChapters('${n.id}')" class="py-3.5 px-4 font-semibold text-white cursor-pointer hover:text-indigo-300">${escapeHtml(n.title)}</td>
+            <td class="py-3.5 px-4 text-slate-300 text-xs">${escapeHtml(n.genre)}</td>
+            <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${statusBadgeClass(n.status)}">${n.status}</span></td>
+            <td class="py-3.5 px-4 text-slate-300 text-xs">${n.chapters.length}화</td>
+            <td class="py-3.5 px-4 text-slate-400 text-xs font-mono">${n.updatedAt}</td>
+            <td class="py-3.5 px-4 text-right">
+              <button onclick="openPreviewModal('${n.id}')" class="px-3 py-1.5 rounded-lg bg-bgCard hover:bg-indigo-600 border border-borderSubtle text-xs text-slate-200 hover:text-white transition">미리보기</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // =========================================================
+    // 미리보기 모달
+    // =========================================================
+    function openPreviewModal(novelId) {
+      const n = novels.find(item => item.id === novelId);
+      if (!n) return;
+      activeNovel = n;
+      document.getElementById('pm-cover').innerHTML = renderCoverHtml(n);
+      document.getElementById('pm-title').textContent = n.title;
+      document.getElementById('pm-genre').textContent = n.genre;
+      document.getElementById('pm-chapters').textContent = `총 ${n.chapters.length}화`;
+      document.getElementById('pm-updated').textContent = `최종 수정: ${n.updatedAt}`;
+      document.getElementById('pm-intro').textContent = n.intro;
+
+      const statusEl = document.getElementById('pm-status');
+      statusEl.textContent = n.status;
+      statusEl.className = `px-2.5 py-0.5 rounded-full text-xs font-medium ${statusBadgeClass(n.status)}`;
+
+      document.getElementById('pm-list-btn').onclick = () => {
+        closePreviewModal();
+        openChapters(n.id);
+      };
+      document.getElementById('pm-read-btn').onclick = () => {
+        closePreviewModal();
+        if (n.chapters.length > 0) openChapter(n.id, 0);
+        else showToast('아직 등록된 회차가 없습니다.');
+      };
+
+      const m = document.getElementById('preview-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closePreviewModal() {
+      const m = document.getElementById('preview-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // =========================================================
+    // 회차 목록 & 뷰어
+    // =========================================================
+    function openChapters(novelId) {
+      const n = novels.find(item => item.id === novelId);
+      if (!n) return;
+      activeNovel = n;
+
+      hideAllViews();
+      document.getElementById('chapters-view').classList.remove('hidden');
+      document.getElementById('chap-header-title').textContent = n.title;
+      document.getElementById('chap-cover').innerHTML = renderCoverHtml(n);
+      document.getElementById('chap-title').textContent = n.title;
+      document.getElementById('chap-genre').textContent = n.genre;
+      document.getElementById('chap-updated').textContent = `최종 수정: ${n.updatedAt}`;
+      document.getElementById('chap-intro').textContent = n.intro;
+
+      const badge = document.getElementById('chap-status-badge');
+      badge.textContent = n.status;
+      badge.className = `px-2.5 py-0.5 rounded-full text-xs font-medium ${statusBadgeClass(n.status)}`;
+
+      document.getElementById('chap-first-btn').onclick = () => {
+        if (n.chapters.length > 0) openChapter(n.id, 0);
+        else showToast('등록된 회차가 없습니다.');
+      };
+
+      document.getElementById('chapters-list').innerHTML = n.chapters.length
+        ? n.chapters.map((c, idx) => `
+          <button onclick="openChapter('${n.id}', ${idx})" class="w-full text-left flex items-center justify-between gap-4 px-5 py-4 rounded-xl bg-bgPanel hover:bg-bgHover border border-borderSubtle hover:border-indigo-500/40 transition">
+            <div>
+              <div class="text-sm sm:text-base font-medium text-white">${escapeHtml(c.title)}</div>
+              <div class="text-xs text-slate-500 mt-1">${c.date}</div>
+            </div>
+            <span class="text-xs text-indigo-400">읽기 →</span>
+          </button>
+        `).join('')
+        : `<div class="p-8 text-center text-sm text-slate-500 bg-bgPanel border border-borderSubtle rounded-xl">아직 등록된 회차가 없습니다. MD 작성기에서 첫 화를 저장해 보세요.</div>`;
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openChapter(novelId, chapIdx) {
+      const n = novels.find(item => item.id === novelId);
+      if (!n || !n.chapters[chapIdx]) return;
+      activeNovel = n;
+      activeChapIdx = chapIdx;
+      const chap = n.chapters[chapIdx];
+
+      hideAllViews();
+      document.getElementById('reader-view').classList.remove('hidden');
+      document.getElementById('reader-novel-name').textContent = n.title;
+      document.getElementById('reader-chapter-name').textContent = chap.title;
+      document.getElementById('reader-article').innerHTML = parseCustomMarkdown(chap.markdown, false);
+
+      document.getElementById('reader-back-btn').onclick = () => openChapters(n.id);
+
+      const prevBtn = document.getElementById('prev-chap-btn');
+      const nextBtn = document.getElementById('next-chap-btn');
+      prevBtn.disabled = chapIdx <= 0;
+      nextBtn.disabled = chapIdx >= n.chapters.length - 1;
+      prevBtn.onclick = () => openChapter(n.id, chapIdx - 1);
+      nextBtn.onclick = () => openChapter(n.id, chapIdx + 1);
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openEditorWithCurrent() {
+      if (activeNovel && activeNovel.chapters[activeChapIdx]) {
+        const chap = activeNovel.chapters[activeChapIdx];
+        document.getElementById('editor-textarea').value = chap.markdown;
+        document.getElementById('editor-filename').value = chap.fileName || `${chap.title.replace(/\s+/g, '_')}.md`;
+      }
+      openEditorView(false);
+    }
+
+    // =========================================================
+    // 커스텀 마크다운 파서 (뷰어 + 실시간 미리보기 공용)
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function formatInlineTags(text) {
+      let out = escapeHtml(text);
+      // 굵게
+      out = out.replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-white">$1</strong>');
+      // 색상 + 이탤릭 결합 구문 지원: [red]*문장*[/red] 및 *[red]문장[/red]*
+      ['red', 'blue', 'gold', 'green', 'purple'].forEach(c => {
+        const rxInside = new RegExp(`\\[${c}\\]\\*([\\s\\S]*?)\\*\\[\\/${c}\\]`, 'g');
+        const rxOutside = new RegExp(`\\*\\[${c}\\]([\\s\\S]*?)\\[\\/${c}\\]\\*`, 'g');
+        out = out.replace(rxInside, `<em class="c-${c} italic">$1</em>`);
+        out = out.replace(rxOutside, `<em class="c-${c} italic">$1</em>`);
+      });
+      // 일반 이탤릭
+      out = out.replace(/\*(.+?)\*/g, '<em class="italic text-slate-200">$1</em>');
+      // 일반 색상 태그
+      ['red', 'blue', 'gold', 'green', 'purple'].forEach(c => {
+        const rx = new RegExp(`\\[${c}\\]([\\s\\S]*?)\\[\\/${c}\\]`, 'g');
+        out = out.replace(rx, `<span class="c-${c}">$1</span>`);
+      });
+      return out;
+    }
+
+    function parseCustomMarkdown(md, interactivePreview = false) {
+      const lines = (md || '').replace(/\r\n/g, '\n').split('\n');
+      let html = '';
+      let inBox = false;
+      let boxLines = [];
+
+      for (let i = 0; i < lines.length; i++) {
+        const raw = lines[i];
+        const trimmed = raw.trim();
+
+        if (trimmed === '[box]') {
+          inBox = true;
+          boxLines = [];
+          continue;
+        }
+        if (trimmed === '[/box]' && inBox) {
+          inBox = false;
+          const inner = boxLines.map(l => formatInlineTags(l)).join('<br>');
+          html += `<div class="md-system-box">${inner}</div>`;
+          continue;
+        }
+        if (inBox) {
+          boxLines.push(raw);
+          continue;
+        }
+
+        const clickAttr = interactivePreview ? `data-line-index="${i}" onclick="applyBrushToLine(${i})"` : '';
+        const lineCls = interactivePreview ? 'preview-line' : '';
+
+        if (!trimmed) {
+          html += `<div class="h-4"></div>`;
+          continue;
+        }
+
+        const imgM = trimmed.match(/^!\[(.*?)\]\((.*?)\)$/);
+        if (imgM) {
+          const src = localMediaMap[imgM[2]] || imgM[2];
+          html += `
+            <figure class="my-6">
+              <img src="${src}" alt="${escapeHtml(imgM[1])}" onclick="openLightboxImage('${src}', '${escapeHtml(imgM[1])}')" class="w-full rounded-2xl border border-white/10 shadow-xl cursor-zoom-in" onerror="this.src='https://placehold.co/800x420/171b26/94a3b8?text=Image+Preview'" />
+              ${imgM[1] ? `<figcaption class="text-center text-xs text-slate-500 mt-2">${escapeHtml(imgM[1])}</figcaption>` : ''}
+            </figure>`;
+          continue;
+        }
+
+        const vidM = trimmed.match(/^\[video\]\((.*?)\)$/);
+        if (vidM) {
+          const src = localMediaMap[vidM[1]] || vidM[1];
+          html += `
+            <figure class="my-6">
+              <video src="${src}" controls playsinline loop muted class="w-full rounded-2xl border border-white/10 shadow-xl bg-black"></video>
+            </figure>`;
+          continue;
+        }
+
+        if (trimmed.startsWith('## ')) {
+          html += `<h2 ${clickAttr} class="${lineCls} text-xl sm:text-2xl font-bold text-white mt-8 mb-4 pb-2 border-b border-borderSubtle">${formatInlineTags(trimmed.slice(3))}</h2>`;
+          continue;
+        }
+
+        if (trimmed.startsWith('> ')) {
+          html += `<blockquote ${clickAttr} class="${lineCls} border-l-4 border-indigo-500 pl-4 py-1 my-4 text-slate-300 italic bg-indigo-500/5 rounded-r-lg">${formatInlineTags(trimmed.slice(2))}</blockquote>`;
+          continue;
+        }
+
+        html += `<p ${clickAttr} class="${lineCls} mb-2">${formatInlineTags(raw)}</p>`;
+      }
+
+      return html;
+    }
+
+    // =========================================================
+    // MD 작성기 (툴바 + 일괄 변환 + 색상 붓 모드)
+    // =========================================================
+    function openEditorView(loadDefault = true) {
+      hideAllViews();
+      document.getElementById('editor-view').classList.remove('hidden');
+      const ta = document.getElementById('editor-textarea');
+      if (loadDefault && !ta.value.trim()) {
+        ta.value = `## 2화. 새로운 균열
+
+카엘: "검을 뽑아라. 안개가 이상하다."
+카엘: '불길한 예감이 드는군.'
+세라: "아직은 때가 아니야."
+세라: (무언가 거대한 것이 다가오고 있어.)
+ㅋ "잠깐, 저기 움직이는 게 있어!"
+ㅅ '조용히 해. 들킬 거야.'
+
+[box]
+[gold]■ 시스템 알림 ■[/gold]
+작성이 끝나면 상단의 [구글 드라이브에 저장] 버튼을 눌러 기존 작품에 이어 쓰거나 새 작품을 만드세요!
+[/box]`;
+      }
+      renderSpeakerRules();
+      updateBrushButtons();
+      renderEditorPreview();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    document.getElementById('editor-textarea').addEventListener('input', renderEditorPreview);
+
+    function renderEditorPreview() {
+      const md = document.getElementById('editor-textarea').value;
+      const preview = document.getElementById('editor-preview');
+      preview.innerHTML = parseCustomMarkdown(md, true);
+      if (brushColor) preview.classList.add('brush-active');
+      else preview.classList.remove('brush-active');
+    }
+
+    function wrapSelection(tag) {
+      const ta = document.getElementById('editor-textarea');
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const selected = ta.value.slice(start, end) || '텍스트';
+      const replacement = tag === 'box'
+        ? `[box]\n${selected}\n[/box]`
+        : `[${tag}]${selected}[/${tag}]`;
+      ta.setRangeText(replacement, start, end, 'end');
+      ta.focus();
+      renderEditorPreview();
+    }
+
+    function wrapMarkdown(prefix, suffix) {
+      const ta = document.getElementById('editor-textarea');
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const selected = ta.value.slice(start, end) || '텍스트';
+      ta.setRangeText(`${prefix}${selected}${suffix}`, start, end, 'end');
+      ta.focus();
+      renderEditorPreview();
+    }
+
+    function insertLinePrefix(prefix) {
+      const ta = document.getElementById('editor-textarea');
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const selected = ta.value.slice(start, end) || '내용 입력';
+      ta.setRangeText(`${prefix}${selected}`, start, end, 'end');
+      ta.focus();
+      renderEditorPreview();
+    }
+
+    function insertMediaTemplate(type) {
+      const ta = document.getElementById('editor-textarea');
+      const templates = {
+        image: `\n![장면 설명](https://placehold.co/800x420/171b26/94a3b8?text=Scene+Image)\n`,
+        gif: `\n![움직이는 효과](https://placehold.co/800x400/1e1b4b/a5b4fc?text=Animated+GIF)\n`,
+        video: `\n[video](boss_scene.mp4)\n`
+      };
+      ta.setRangeText(templates[type], ta.selectionStart, ta.selectionEnd, 'end');
+      ta.focus();
+      renderEditorPreview();
+    }
+
+    function renderSpeakerRules() {
+      const wrap = document.getElementById('speaker-rules-list');
+      wrap.innerHTML = speakerRules.map((r, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-bgBase border border-borderSubtle text-xs">
+          <span class="font-semibold text-white">${escapeHtml(r.name)}</span>
+          <span class="text-slate-500">→</span>
+          <span class="c-${r.color} font-medium">${COLOR_MAP[r.color].label}</span>
+          <button onclick="removeSpeakerRule(${idx})" class="ml-1 text-slate-500 hover:text-rose-400">×</button>
+        </span>
+      `).join('');
+    }
+
+    function addSpeakerRule() {
+      const nameInput = document.getElementById('new-rule-name');
+      const color = document.getElementById('new-rule-color').value;
+      const name = nameInput.value.trim();
+      if (!name) return;
+      speakerRules.push({ name, color });
+      nameInput.value = '';
+      renderSpeakerRules();
+    }
+
+    function removeSpeakerRule(idx) {
+      speakerRules.splice(idx, 1);
+      renderSpeakerRules();
+    }
+
+    function applySpeakerBatchColor() {
+      const ta = document.getElementById('editor-textarea');
+      const hidePrefix = document.getElementById('hide-speaker-checkbox').checked;
+      const autoThought = document.getElementById('auto-thought-checkbox').checked;
+      let count = 0;
+
+      const updatedLines = ta.value.split('\n').map(line => {
+        const trimmed = line.trim();
+        for (const rule of speakerRules) {
+          const escaped = rule.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const rx = new RegExp(`^${escaped}\\s*:?\\s+(.+)$`);
+          const m = trimmed.match(rx);
+          if (m) {
+            count++;
+            const rawBody = hidePrefix ? m[1] : trimmed;
+            const cleaned = rawBody
+              .replace(/^\*?\[(red|blue|gold|green|purple)\]\*?([\s\S]*?)\*?\[\/\1\]\*?$/, '$2')
+              .replace(/^\*([\s\S]*)\*$/, '$1');
+            const isThought = autoThought && /('[^']+'|\([^)]+\))/.test(m[1]);
+            return isThought
+              ? `[${rule.color}]*${cleaned}*[/${rule.color}]`
+              : `[${rule.color}]${cleaned}[/${rule.color}]`;
+          }
+        }
+        return line;
+      });
+
+      ta.value = updatedLines.join('\n');
+      renderEditorPreview();
+      showToast(`총 ${count}개 대사/생각에 색상을 일괄 적용했습니다.`);
+    }
+
+    function setBrushColor(color) {
+      brushColor = color;
+      updateBrushButtons();
+      renderEditorPreview();
+    }
+
+    function toggleBrushItalic() {
+      brushItalic = !brushItalic;
+      updateBrushButtons();
+    }
+
+    function updateBrushButtons() {
+      const label = document.getElementById('brush-status-label');
+      if (brushColor) {
+        label.textContent = `붓 활성: ${COLOR_MAP[brushColor].label}${brushItalic ? ' + 생각 기울임' : ''} (오른쪽 줄을 클릭하세요)`;
+      } else {
+        label.textContent = brushItalic ? '붓 모드 꺼짐 (색상을 선택하세요)' : '붓 모드 꺼짐';
+      }
+
+      document.querySelectorAll('.brush-btn').forEach(btn => {
+        const b = btn.dataset.brush;
+        if (!brushColor && b === 'none') {
+          btn.className = 'brush-btn px-2.5 py-1 rounded-lg text-xs border border-indigo-500 bg-indigo-600/25 text-white transition';
+        } else if (brushColor === b) {
+          btn.className = `brush-btn px-2.5 py-1 rounded-lg text-xs border ${COLOR_MAP[b].btn} transition`;
+        } else {
+          btn.className = 'brush-btn px-2.5 py-1 rounded-lg text-xs border border-borderSubtle bg-bgBase text-slate-400 hover:text-white transition';
+        }
+      });
+
+      const italicBtn = document.getElementById('brush-italic-btn');
+      if (brushItalic) {
+        italicBtn.className = 'px-2.5 py-1 rounded-lg text-xs italic border border-amber-400 bg-amber-500/20 text-amber-200 font-semibold transition';
+      } else {
+        italicBtn.className = 'px-2.5 py-1 rounded-lg text-xs italic border border-borderSubtle bg-bgBase text-slate-400 hover:text-white transition';
+      }
+    }
+
+    function applyBrushToLine(lineIndex) {
+      if (!brushColor) return;
+      const ta = document.getElementById('editor-textarea');
+      const lines = ta.value.replace(/\r\n/g, '\n').split('\n');
+      const target = lines[lineIndex];
+      if (target === undefined || !target.trim()) return;
+
+      const cleaned = target
+        .replace(/^\*?\[(red|blue|gold|green|purple)\]\*?([\s\S]*?)\*?\[\/\1\]\*?$/, '$2')
+        .replace(/^\*([\s\S]*)\*$/, '$1');
+      lines[lineIndex] = brushItalic
+        ? `[${brushColor}]*${cleaned}*[/${brushColor}]`
+        : `[${brushColor}]${cleaned}[/${brushColor}]`;
+      ta.value = lines.join('\n');
+      renderEditorPreview();
+    }
+
+    function copyEditorCode() {
+      const ta = document.getElementById('editor-textarea');
+      ta.select();
+      document.execCommand('copy');
+      showToast('전체 코드가 클립보드에 복사되었습니다.');
+    }
+
+    function downloadEditorMd() {
+      const content = document.getElementById('editor-textarea').value;
+      let filename = document.getElementById('editor-filename').value.trim() || '001화.md';
+      if (!filename.endsWith('.md')) filename += '.md';
+      const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast(`${filename} 파일이 다운로드되었습니다.`);
+    }
+
+    // =========================================================
+    // NEW: 구글 드라이브에 저장 모달 로직
+    // =========================================================
+    function openSaveModal() {
+      const select = document.getElementById('save-existing-select');
+      select.innerHTML = novels.map(n => `<option value="${escapeHtml(n.folder)}">${escapeHtml(n.title)} (${escapeHtml(n.folder)})</option>`).join('');
+      if (activeNovel) select.value = activeNovel.folder;
+      setSaveMode('existing');
+      suggestNextEpisodeFilename();
+
+      const m = document.getElementById('save-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeSaveModal() {
+      const m = document.getElementById('save-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function setSaveMode(mode) {
+      saveMode = mode;
+      const isExisting = mode === 'existing';
+      document.getElementById('save-existing-fields').classList.toggle('hidden', !isExisting);
+      document.getElementById('save-new-fields').classList.toggle('hidden', isExisting);
+      document.getElementById('save-tab-existing').className = `py-2 rounded-lg text-xs sm:text-sm font-medium transition ${isExisting ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`;
+      document.getElementById('save-tab-new').className = `py-2 rounded-lg text-xs sm:text-sm font-medium transition ${!isExisting ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`;
+    }
+
+    function suggestNextEpisodeFilename() {
+      const folder = document.getElementById('save-existing-select').value;
+      const novel = novels.find(n => n.folder === folder);
+      if (!novel || novel.chapters.length === 0) {
+        document.getElementById('save-existing-filename').value = '001화.md';
+        return;
+      }
+      let maxNum = 0;
+      novel.chapters.forEach(c => {
+        const m = (c.fileName || c.title || '').match(/(\d+)/);
+        if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+      });
+      const next = String((maxNum || novel.chapters.length) + 1).padStart(3, '0');
+      document.getElementById('save-existing-filename').value = `${next}화.md`;
+    }
+
+    async function confirmSaveToDrive() {
+      const content = document.getElementById('editor-textarea').value;
+      const today = getToday();
+      let payload;
+
+      if (saveMode === 'existing') {
+        const folder = document.getElementById('save-existing-select').value;
+        let fileName = document.getElementById('save-existing-filename').value.trim() || '001화.md';
+        if (!fileName.toLowerCase().endsWith('.md')) fileName += '.md';
+        const target = novels.find(n => n.folder === folder);
+        payload = {
+          action: 'saveMd',
+          folder,
+          title: target ? target.title : folder,
+          status: target ? target.status : '연재중',
+          genre: target ? target.genre : '미분류',
+          summary: target ? target.intro : '',
+          fileName,
+          content
+        };
+      } else {
+        const folder = document.getElementById('save-new-folder').value.trim();
+        const title = document.getElementById('save-new-title').value.trim() || folder;
+        const genre = document.getElementById('save-new-genre').value.trim() || '미분류';
+        const status = document.getElementById('save-new-status').value;
+        const summary = document.getElementById('save-new-intro').value.trim();
+        let fileName = document.getElementById('save-new-filename').value.trim() || '001화.md';
+        if (!folder) {
+          showToast('새 작품의 폴더명을 입력해 주세요.');
+          return;
+        }
+        if (!fileName.toLowerCase().endsWith('.md')) fileName += '.md';
+        payload = { action: 'saveMd', folder, title, genre, status, summary, fileName, content };
+      }
+
+      // 1) 인앱 상태 즉시 반영 (데모/미리보기에서도 바로 확인)
+      let novel = novels.find(n => n.folder === payload.folder);
+      if (!novel) {
+        novel = {
+          id: 'n_' + Date.now(),
+          folder: payload.folder,
+          title: payload.title,
+          genre: payload.genre,
+          status: payload.status,
+          coverFile: '',
+          coverUrl: '',
+          updatedAt: today,
+          intro: payload.summary || '작품 소개가 아직 없습니다.',
+          coverSvg: makeCoverSvg('#18181b', '#1e1b4b', '#818cf8', 'n_' + Date.now()),
+          chapters: []
+        };
+        novels.unshift(novel);
+      } else {
+        novel.updatedAt = today;
+      }
+
+      const chapTitle = payload.fileName.replace(/\.md$/i, '');
+      const existingIdx = novel.chapters.findIndex(c => c.fileName === payload.fileName || c.title === chapTitle);
+      if (existingIdx >= 0) {
+        novel.chapters[existingIdx].markdown = content;
+        novel.chapters[existingIdx].date = today;
+      } else {
+        novel.chapters.push({ fileName: payload.fileName, title: chapTitle, date: today, markdown: content });
+      }
+      document.getElementById('editor-filename').value = payload.fileName;
+
+      // 2) 실제 Google Apps Script 연동 (환경에 맞게 자동 호출)
+      const gasUrl = localStorage.getItem('my_archive_gas_url');
+      if (window.google && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(() => showToast(`드라이브에 저장 완료: ${payload.folder} / ${payload.fileName}`))
+          .withFailureHandler(err => showToast(`드라이브 저장 실패: ${err.message || err}`))
+          .saveMarkdownToDrive(payload);
+      } else if (gasUrl) {
+        try {
+          await fetch(gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          showToast(`드라이브에 저장 완료: ${payload.folder} / ${payload.fileName}`);
+        } catch (err) {
+          showToast(`서재에 반영됨 (원격 전송 오류: 확인 필요)`);
+        }
+      } else {
+        showToast(`저장 완료: ${payload.folder} / ${payload.fileName} (로컬 데모)`);
+      }
+
+      closeSaveModal();
+      renderLibrary();
+    }
+
+    // =========================================================
+    // NEW: 파일 업로드 모달 로직 (드래그 앤 드롭 지원)
+    // =========================================================
+    function openUploadModal(preselectFolder) {
+      const select = document.getElementById('upload-existing-select');
+      select.innerHTML = novels.map(n => `<option value="${escapeHtml(n.folder)}">${escapeHtml(n.title)} (${escapeHtml(n.folder)})</option>`).join('');
+      if (preselectFolder) select.value = preselectFolder;
+      setUploadMode('existing');
+
+      selectedUploadFile = null;
+      selectedUploadDataUrl = null;
+      document.getElementById('upload-file-input').value = '';
+      document.getElementById('upload-file-preview').classList.add('hidden');
+      document.getElementById('upload-is-cover').checked = false;
+
+      const m = document.getElementById('upload-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeUploadModal() {
+      const m = document.getElementById('upload-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function setUploadMode(mode) {
+      uploadMode = mode;
+      const isExisting = mode === 'existing';
+      document.getElementById('upload-existing-fields').classList.toggle('hidden', !isExisting);
+      document.getElementById('upload-new-fields').classList.toggle('hidden', isExisting);
+      document.getElementById('upload-tab-existing').className = `py-2 rounded-lg text-xs sm:text-sm font-medium transition ${isExisting ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`;
+      document.getElementById('upload-tab-new').className = `py-2 rounded-lg text-xs sm:text-sm font-medium transition ${!isExisting ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`;
+    }
+
+    function handleUploadFileSelected(file) {
+      if (!file) return;
+      selectedUploadFile = file;
+      const previewBox = document.getElementById('upload-file-preview');
+      const thumb = document.getElementById('upload-preview-thumb');
+      document.getElementById('upload-preview-name').textContent = file.name;
+      document.getElementById('upload-preview-size').textContent = `${(file.size / 1024).toFixed(1)} KB`;
+      previewBox.classList.remove('hidden');
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        selectedUploadDataUrl = e.target.result;
+        if (file.type.startsWith('image/')) {
+          thumb.src = selectedUploadDataUrl;
+          thumb.classList.remove('hidden');
+        } else {
+          thumb.classList.add('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('upload-file-input').addEventListener('change', (e) => {
+      handleUploadFileSelected(e.target.files[0]);
+    });
+
+    const dropzone = document.getElementById('upload-dropzone');
+    ['dragenter', 'dragover'].forEach(ev => {
+      dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dropzone-active');
+      });
+    });
+    ['dragleave', 'drop'].forEach(ev => {
+      dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dropzone-active');
+      });
+    });
+    dropzone.addEventListener('drop', (e) => {
+      const f = e.dataTransfer.files[0];
+      if (f) handleUploadFileSelected(f);
+    });
+
+    async function confirmUploadToDrive() {
+      if (!selectedUploadFile) {
+        showToast('업로드할 파일을 선택해 주세요.');
+        return;
+      }
+
+      const isCover = document.getElementById('upload-is-cover').checked;
+      const today = getToday();
+      let folder, title, genre, status, summary;
+
+      if (uploadMode === 'existing') {
+        folder = document.getElementById('upload-existing-select').value;
+        const n = novels.find(item => item.folder === folder);
+        title = n ? n.title : folder;
+        genre = n ? n.genre : '미분류';
+        status = n ? n.status : '연재중';
+        summary = n ? n.intro : '';
+      } else {
+        folder = document.getElementById('upload-new-folder').value.trim();
+        title = document.getElementById('upload-new-title').value.trim() || folder;
+        genre = document.getElementById('upload-new-genre').value.trim() || '미분류';
+        status = document.getElementById('upload-new-status').value;
+        summary = document.getElementById('upload-new-intro').value.trim();
+        if (!folder) {
+          showToast('새 작품의 폴더명을 입력해 주세요.');
+          return;
+        }
+      }
+
+      // 1) 인앱 상태 즉시 반영
+      let novel = novels.find(n => n.folder === folder);
+      if (!novel) {
+        novel = {
+          id: 'n_' + Date.now(),
+          folder,
+          title,
+          genre,
+          status,
+          coverFile: isCover ? selectedUploadFile.name : '',
+          coverUrl: isCover && selectedUploadFile.type.startsWith('image/') ? selectedUploadDataUrl : '',
+          updatedAt: today,
+          intro: summary || '작품 소개가 아직 없습니다.',
+          coverSvg: makeCoverSvg('#18181b', '#1e1b4b', '#818cf8', 'n_' + Date.now()),
+          chapters: []
+        };
+        novels.unshift(novel);
+      } else {
+        novel.updatedAt = today;
+        if (isCover && selectedUploadFile.type.startsWith('image/')) {
+          novel.coverFile = selectedUploadFile.name;
+          novel.coverUrl = selectedUploadDataUrl;
+        }
+      }
+
+      if (selectedUploadFile.name.endsWith('.md') || selectedUploadFile.name.endsWith('.txt')) {
+        const text = await selectedUploadFile.text();
+        novel.chapters.push({
+          fileName: selectedUploadFile.name,
+          title: selectedUploadFile.name.replace(/\.(md|txt)$/i, ''),
+          date: today,
+          markdown: text
+        });
+      } else if (selectedUploadDataUrl) {
+        localMediaMap[selectedUploadFile.name] = selectedUploadDataUrl;
+      }
+
+      // 2) Apps Script 전송
+      const base64Data = selectedUploadDataUrl ? selectedUploadDataUrl.split(',')[1] : '';
+      const payload = {
+        action: 'uploadFile',
+        folder,
+        title,
+        genre,
+        status,
+        summary,
+        fileName: selectedUploadFile.name,
+        mimeType: selectedUploadFile.type || 'application/octet-stream',
+        base64Data,
+        isCover
+      };
+
+      const gasUrl = localStorage.getItem('my_archive_gas_url');
+      if (window.google && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(() => showToast(`업로드 완료: ${folder} / ${selectedUploadFile.name}`))
+          .withFailureHandler(err => showToast(`업로드 실패: ${err.message || err}`))
+          .uploadFileToDrive(payload);
+      } else if (gasUrl) {
+        try {
+          await fetch(gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          showToast(`업로드 완료: ${folder} / ${selectedUploadFile.name}`);
+        } catch (err) {
+          showToast('서재에 반영됨 (원격 전송 오류: 확인 필요)');
+        }
+      } else {
+        showToast(`업로드 완료: ${folder} / ${selectedUploadFile.name} (로컬 데모)`);
+      }
+
+      closeUploadModal();
+      renderLibrary();
+    }
+
+    // =========================================================
+    // 로컬 불러오기 (.md), Drive 설정 모달, 라이트박스
+    // =========================================================
+    document.getElementById('local-file-input').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files);
+      let mdFile = null;
+      files.forEach(f => {
+        if (f.name.endsWith('.md') || f.name.endsWith('.txt')) mdFile = f;
+        else localMediaMap[f.name] = URL.createObjectURL(f);
+      });
+      if (!mdFile) {
+        showToast('.md 또는 .txt 파일을 함께 선택해 주세요.');
+        return;
+      }
+      const text = await mdFile.text();
+      const title = mdFile.name.replace(/\.(md|txt)$/, '');
+      novels[0].chapters.unshift({ fileName: mdFile.name, title, date: '로컬 테스트', markdown: text });
+      showToast(`'${title}'을 뷰어로 열었습니다.`);
+      openChapter(novels[0].id, 0);
+      e.target.value = '';
+    });
+
+    function openDriveModal() {
+      document.getElementById('gas-url-input').value = localStorage.getItem('my_archive_gas_url') || '';
+      const m = document.getElementById('drive-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeDriveModal() {
+      const m = document.getElementById('drive-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function saveGasUrl() {
+      const val = document.getElementById('gas-url-input').value.trim();
+      if (val) {
+        localStorage.setItem('my_archive_gas_url', val);
+        showToast('Apps Script 웹 앱 URL이 저장되었습니다.');
+      } else {
+        localStorage.removeItem('my_archive_gas_url');
+        showToast('Apps Script 웹 앱 URL이 해제되었습니다.');
+      }
+      closeDriveModal();
+    }
+
+    function openLightboxImage(src, caption) {
+      document.getElementById('lightbox-inner').innerHTML = `
+        <img src="${src}" class="max-w-full max-h-[85vh] rounded-2xl border border-white/15 shadow-2xl" />
+        ${caption ? `<p class="text-sm text-slate-300">${caption}</p>` : ''}`;
+      const lb = document.getElementById('lightbox');
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById('lightbox');
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+      document.getElementById('lightbox-inner').innerHTML = '';
+    }
+  </script>
+</body>
+</html>
